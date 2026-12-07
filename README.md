@@ -1,6 +1,6 @@
 # 🩺 Smart Biomedical Pulse Oximeter (Raspberry Pi Pico W & MAX30102)
 
-An embedded biomedical signal acquisition and classification system built with **MicroPython** on the **Raspberry Pi Pico W**. This project captures raw photoplethysmography (PPG) optical signals using the **MAX30102** sensor, applies digital signal filtering to eliminate settling noise and motion artifacts, and utilizes a **Multi-Label Decision Tree Classifier** to evaluate patient vital signs in real time.
+An embedded biomedical signal acquisition and classification system built with **MicroPython** on the **Raspberry Pi Pico W**. This project captures raw photoplethysmography (PPG) optical signals using the **MAX30102** sensor, applies digital signal filtering to eliminate settling noise and motion artifacts, and utilizes **Multi-Condition Rule-Based Classification** to evaluate patient vital signs in real time.
 
 ---
 
@@ -24,7 +24,7 @@ The software architecture follows a 4-stage biomedical Digital Signal Processing
    * Rejects physiologically impossible noise outside the `[40 - 180 BPM]` heart rate range and `[50% - 100%]` $SpO_2$ range.
 3. **Sliding-Window Moving Average Filter (`oximeter.py`):**
    * Maintains a dynamic sliding window of the latest **12 valid readings**, automatically discarding the initial 8 settling readings via `.pop(0)` to eliminate sensor warm-up drift.
-4. **Motion Artifact Detection & Multi-Label Decision Tree Classifier:**
+4. **Motion Artifact Detection & Rule-Based Classification:**
    * Computes signal dispersion (`spread = max(final_hr) - min(final_hr)`) across the smoothed window to verify physical stability before issuing a medical classification.
    * Evaluates $SpO_2$ and Heart Rate in parallel (`if` / `if-elif`) to support simultaneous multi-condition alerts:
 
@@ -52,7 +52,7 @@ The software architecture follows a 4-stage biomedical Digital Signal Processing
 
 ## 📂 Repository File Structure
 
-* `oximeter.py` — Main application script: I2C initialization, 12-sample moving average filter, dispersion calculation, and Decision Tree classification logic.
+* `oximeter.py` — Main application script: I2C initialization, 12-sample moving average filter, dispersion calculation, and rule-based classification logic.
 * `hrcalc.py` — Mathematical algorithm for IR peak detection, BPM interval calculation, and standard MAX30102 $SpO_2$ calibration curve (`-45.060 * R² + 30.354 * R + 94.845`).
 * `scanner.py` — Diagnostic utility to scan the I2C bus and verify hardware wiring and sensor address (`0x57`).
 * `lib/` — Driver package containing the `MAX30102` MicroPython register configuration library.
